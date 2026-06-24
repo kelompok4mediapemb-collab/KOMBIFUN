@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permutasi & Kombinasi – Eksplorasi Interaktif</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f7f4ef;
+    --cream: #ede9e1;
+    --purple: #6c4cf1;
+    --purple-light: #ede8ff;
+    --teal: #0fa4a4;
+    --teal-light: #d6f5f5;
+    --amber: #e8a020;
+    --amber-light: #fff3d6;
+    --rose: #e84c6a;
+    --rose-light: #ffe0e7;
+    --green: #22a86a;
+    --green-light: #d4f5e7;
+    --border: #dbd5cc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── WELCOME SCREEN ── */
+  #screen-welcome {
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .welcome-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 80%, #6c4cf140 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, #0fa4a440 0%, transparent 50%);
+  }
+
+  .welcome-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, #ffffff15 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .welcome-card {
+    position: relative;
+    background: #fff;
+    border-radius: 24px;
+    padding: 56px 48px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+  }
+
+  .welcome-badge {
+    display: inline-block;
+    background: var(--purple-light);
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .welcome-card h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 40px;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .welcome-card h1 em { color: var(--purple); font-style: italic; }
+
+  .welcome-card p {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .welcome-label {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 8px;
+  }
+
+  .welcome-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .welcome-input:focus { border-color: var(--purple); background: #fff; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { background: #5a3dd4; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ── GREETING SCREEN ── */
+  #screen-greeting {
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .greeting-content {
+    position: relative;
+    z-index: 2;
+    color: #fff;
+    padding: 40px;
+  }
+
+  .greeting-emoji {
+    font-size: 72px;
+    margin-bottom: 24px;
+    animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .greeting-content h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 52px;
+    margin-bottom: 12px;
+  }
+
+  .greeting-content h2 span { color: var(--teal); font-style: italic; }
+
+  .greeting-content p {
+    font-size: 17px;
+    color: #aaa;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  .btn-start {
+    display: inline-block;
+    padding: 16px 40px;
+    background: var(--teal);
+    color: var(--ink);
+    border: none;
+    border-radius: 100px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-start:hover { background: #0cc4c4; }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* ── MAIN APP ── */
+  #screen-app { flex-direction: column; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    background: var(--ink);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+
+  .topbar-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    color: #fff;
+  }
+
+  .topbar-logo span { color: var(--teal); font-style: italic; }
+
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #aaa;
+  }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    background: var(--purple);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+
+  /* ── PROGRESS NAV ── */
+  .progress-nav {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-tab.active { color: var(--purple); border-color: var(--purple); }
+  .nav-tab.done { color: var(--green); }
+  .nav-tab.locked { opacity: 0.4; cursor: not-allowed; }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  /* ── CONTENT AREA ── */
+  .content-area {
+    flex: 1;
+    padding: 40px 28px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ── MODULE SYSTEM ── */
+  .module { display: none; }
+  .module.active { display: block; }
+
+  /* ── SECTION HEADERS ── */
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .section-lead {
+    font-size: 16px;
+    color: #555;
+    line-height: 1.7;
+    max-width: 640px;
+    margin-bottom: 36px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title .icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  /* ── QUESTION BOX ── */
+  .question-box {
+    background: var(--purple-light);
+    border-left: 4px solid var(--purple);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin: 20px 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #3a2a8a;
+  }
+
+  .question-box strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ── DRAG & DROP ── */
+  .drag-zone {
+    background: var(--cream);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 80px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .drag-zone.over {
+    border-color: var(--purple);
+    background: var(--purple-light);
+  }
+
+  .drag-zone.target-zone {
+    min-height: 64px;
+    background: #fff;
+    border-style: solid;
+  }
+
+  .drag-placeholder {
+    color: #aaa;
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .drag-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 18px;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .drag-item:active { cursor: grabbing; transform: scale(1.1); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+
+  .drag-item.color-a { background: #ffd6e0; color: #c0004e; }
+  .drag-item.color-b { background: #d6edff; color: #0040a0; }
+  .drag-item.color-c { background: #d6ffd6; color: #005a20; }
+  .drag-item.color-d { background: #fff0d6; color: #804000; }
+  .drag-item.color-e { background: #edd6ff; color: #600090; }
+
+  /* ── SLOT SYSTEM ── */
+  .slots-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .slot {
+    width: 64px;
+    height: 64px;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+    font-size: 24px;
+    font-weight: 700;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+
+  .slot.over { border-color: var(--purple); background: var(--purple-light); }
+  .slot.filled { border-style: solid; border-color: var(--teal); background: var(--teal-light); }
+
+  .slot-label {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #888;
+    white-space: nowrap;
+  }
+
+  /* ── COUNTER / DISPLAY ── */
+  .count-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .count-box {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 28px;
+    font-weight: 700;
+    min-width: 80px;
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .count-label { font-size: 14px; color: #666; max-width: 200px; }
+
+  /* ── COMBINATIONS GRID ── */
+  .combo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .combo-item {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+
+  .combo-item.highlight { background: var(--teal-light); border-color: var(--teal); }
+  .combo-item.same-group { background: var(--amber-light); border-color: var(--amber); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-purple:hover { background: #5a3dd4; }
+
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #0a8a8a; }
+
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover { background: #cc8a10; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--ink);
+  }
+
+  .btn-ghost:hover { border-color: var(--purple); color: var(--purple); }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ── FORMULA BOX ── */
+  .formula-reveal {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    margin: 24px 0;
+    text-align: center;
+    display: none;
+  }
+
+  .formula-reveal.visible { display: block; animation: fadeSlide 0.4s ease; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .formula-reveal .formula-main {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--teal);
+    margin: 12px 0;
+    letter-spacing: 0.02em;
+  }
+
+  .formula-reveal p { font-size: 14px; color: #aaa; }
+
+  /* ── STEP BUILDER ── */
+  .step-builder {
+    counter-reset: step;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+  }
+
+  .step.active { opacity: 1; }
+  .step.done { opacity: 1; }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .step.active .step-num { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .step.done .step-num { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .step-body { flex: 1; }
+  .step-body h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .step-body p { font-size: 14px; color: #555; line-height: 1.6; }
+
+  /* ── QUIZ ── */
+  .quiz-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 8px;
+  }
+
+  .quiz-q { font-size: 16px; font-weight: 500; line-height: 1.6; margin-bottom: 20px; }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+  .quiz-option {
+    padding: 13px 18px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    background: #fff;
+    text-align: left;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+  }
+
+  .quiz-option:hover { border-color: var(--purple); background: var(--purple-light); }
+  .quiz-option.correct { border-color: var(--green); background: var(--green-light); color: var(--green); pointer-events: none; }
+  .quiz-option.wrong { border-color: var(--rose); background: var(--rose-light); color: var(--rose); pointer-events: none; }
+  .quiz-option:disabled { pointer-events: none; }
+
+  .quiz-feedback {
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .quiz-feedback.show { display: block; animation: fadeSlide 0.3s ease; }
+  .quiz-feedback.correct { background: var(--green-light); color: #005a20; border-left: 4px solid var(--green); }
+  .quiz-feedback.wrong { background: var(--rose-light); color: #8a0020; border-left: 4px solid var(--rose); }
+
+  /* ── INPUT QUIZ ── */
+  .quiz-input-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .quiz-input {
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    width: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .quiz-input:focus { border-color: var(--purple); }
+  .quiz-input.correct { border-color: var(--green); background: var(--green-light); }
+  .quiz-input.wrong { border-color: var(--rose); background: var(--rose-light); }
+
+  /* ── SEPARATOR ── */
+  .sep { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* ── SCORE ── */
+  .score-summary {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 20px;
+    padding: 36px;
+    text-align: center;
+    display: none;
+  }
+
+  .score-summary.visible { display: block; animation: fadeSlide 0.4s; }
+
+  .score-big {
+    font-family: 'Instrument Serif', serif;
+    font-size: 72px;
+    color: var(--teal);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .score-summary p { color: #aaa; font-size: 16px; margin-bottom: 24px; }
+
+  /* ── TAG ── */
+  .tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .tag-purple { background: var(--purple-light); color: var(--purple); }
+  .tag-teal { background: var(--teal-light); color: var(--teal); }
+  .tag-amber { background: var(--amber-light); color: var(--amber); }
+
+  /* ── FACTORIAL TABLE ── */
+  .fact-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .fact-table th {
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .fact-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fact-table tr:nth-child(even) td { background: var(--cream); }
+  .fact-table td.highlight { background: var(--purple-light); font-weight: 600; color: var(--purple); }
+
+  /* ── PERM TABLE ── */
+  .perm-explorer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) { .perm-explorer { grid-template-columns: 1fr; } }
+
+  .explorer-panel {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .explorer-panel label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 8px; }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .slider-row input[type=range] {
+    flex: 1;
+    accent-color: var(--purple);
+  }
+
+  .slider-val {
+    width: 36px;
+    height: 36px;
+    background: var(--purple);
+    color: #fff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .result-highlight {
+    background: var(--purple);
+    color: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .result-highlight small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; margin-bottom: 4px; }
+
+  /* ── ORDER DEMO ── */
+  .order-demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 600px) { .order-demo { grid-template-columns: 1fr; } }
+
+  .order-panel { border-radius: 12px; padding: 20px; }
+  .order-panel.perm-panel { background: #fff3d6; border: 2px solid var(--amber); }
+  .order-panel.comb-panel { background: #d6ffd6; border: 2px solid var(--green); }
+
+  .order-panel h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+
+  .sequence-display {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .seq-item {
+    background: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(0,0,0,0.1);
+    font-size: 13px;
+  }
+
+  .seq-item.same { background: #ffdddd; }
+
+  /* ── KANGAROO STEP FOOTER ── */
+  .module-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 28px;
+    border-top: 1px solid var(--border);
+    background: #fff;
+    position: sticky;
+    bottom: 0;
+    gap: 12px;
+  }
+
+  .footer-progress {
+    font-size: 13px;
+    color: #888;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-bar {
+    width: 100px;
+    height: 6px;
+    background: var(--cream);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--purple);
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .content-area { padding: 24px 16px; }
+    .topbar { padding: 12px 16px; }
+    .section-title { font-size: 28px; }
+  }
+
+  /* ── NOTIFICATION ── */
+  .notif {
+    position: fixed;
+    top: 80px;
+    right: 24px;
+    background: var(--green);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transform: translateX(120%);
+    transition: transform 0.3s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+
+  .notif.show { transform: translateX(0); }
+
+  /* Factorial animation */
+  @keyframes pop-in {
+    from { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .pop-anim { animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+  /* ── REFLECTION INPUT ── */
+  .reflection-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-top: 10px;
+  }
+
+  .reflection-input:focus { border-color: var(--purple); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 1: WELCOME / NAME INPUT
+══════════════════════════════════════════════════════════ -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-bg"></div>
+  <div class="welcome-dots"></div>
+  <div class="welcome-card">
+    <div class="welcome-badge">Media Pembelajaran Interaktif • Matematika SMA</div>
+    <h1>Permutasi &amp; <em>Kombinasi</em></h1>
+    <p>Temukan sendiri konsep menghitung susunan dan pilihan melalui eksplorasi aktif yang menyenangkan.</p>
+    <div class="welcome-label">Siapa namamu?</div>
+    <input class="welcome-input" id="name-input" type="text" placeholder="Masukkan namamu..." autocomplete="off" />
+    <button class="btn-primary" onclick="startGreeting()">Mulai Belajar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 2: GREETING
+══════════════════════════════════════════════════════════ -->
+<div id="screen-greeting" class="screen">
+  <div class="welcome-bg"></div>
+  <div class="welcome-dots"></div>
+  <div class="greeting-content">
+    <div class="greeting-emoji">🎉</div>
+    <h2>Halo, <span id="greeting-name"></span>!</h2>
+    <p id="greeting-msg"></p>
+    <button class="btn-start" onclick="startApp()">Ayo Mulai Eksplorasi ✦</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 3: MAIN APP
+══════════════════════════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">Permutasi &amp; <span>Kombinasi</span></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="top-avatar"></div>
+      <span id="top-name"></span>
+    </div>
+  </div>
+
+  <!-- PROGRESS NAV -->
+  <div class="progress-nav">
+    <div class="nav-tab active" id="tab-0" onclick="goModule(0)"><span class="nav-dot"></span>Aturan Perkalian</div>
+    <div class="nav-tab locked" id="tab-1" onclick="goModule(1)"><span class="nav-dot"></span>Faktorial</div>
+    <div class="nav-tab locked" id="tab-2" onclick="goModule(2)"><span class="nav-dot"></span>Permutasi</div>
+    <div class="nav-tab locked" id="tab-3" onclick="goModule(3)"><span class="nav-dot"></span>Kombinasi</div>
+    <div class="nav-tab locked" id="tab-4" onclick="goModule(4)"><span class="nav-dot"></span>Latihan Soal</div>
+  </div>
+
+  <!-- ─────────────────────────────────────────────────
+       MODULE 0: ATURAN PERKALIAN
+  ───────────────────────────────────────────────── -->
+  <div class="content-area">
+
+  <div class="module active" id="mod-0">
+    <div class="section-eyebrow">Modul 1 dari 5</div>
+    <h2 class="section-title">Aturan Dasar<br>Menghitung Pilihan</h2>
+    <p class="section-lead">Sebelum bicara permutasi atau kombinasi, kita perlu memahami cara menghitung pilihan. Mari kita mulai dengan sesuatu yang familiar.</p>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:#fff3d6">🧢</div>Aktivitas: Pakaian Hari Ini</div>
+      <p style="font-size:14px;color:#555;margin-bottom:16px">Kamu punya <strong>3 baju</strong> (Merah, Biru, Kuning) dan <strong>2 celana</strong> (Hitam, Abu). Berapa banyak kombinasi pakaian yang bisa kamu kenakan?</p>
+
+      <div class="question-box">
+        <strong>🤔 Pertanyaan Eksplorasi</strong>
+        Sebelum menghitung, tebak dulu — kira-kira ada berapa pilihan? Coba pikirkan sebentar!
+      </div>
+
+      <div style="display:flex;gap:16px;margin:16px 0;flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;color:#888">Pilih Baju</div>
+          <div style="display:flex;gap:8px">
+            <button class="drag-item color-a" id="shirt-r" onclick="selectShirt('Merah',this)">M</button>
+            <button class="drag-item color-b" id="shirt-b" onclick="selectShirt('Biru',this)">B</button>
+            <button class="drag-item color-d" id="shirt-k" onclick="selectShirt('Kuning',this)">K</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;color:#888">Pilih Celana</div>
+          <div style="display:flex;gap:8px">
+            <button class="drag-item" style="background:#e0e0e0;color:#333" onclick="selectPants('Hitam',this)">H</button>
+            <button class="drag-item" style="background:#c8c8c8;color:#333" onclick="selectPants('Abu',this)">A</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--cream);border-radius:12px;padding:16px;margin-top:8px">
+        <div style="font-size:13px;color:#888;margin-bottom:8px">Pasangan yang kamu buat:</div>
+        <div id="outfit-list" style="display:flex;flex-wrap:wrap;gap:8px;min-height:40px">
+          <span style="color:#aaa;font-style:italic;font-size:14px">Pilih baju dan celana di atas...</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-purple" onclick="showAllOutfits()">Tampilkan Semua Pasangan</button>
+        <button class="btn btn-ghost" onclick="resetOutfits()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-multiplication" style="display:none">
+      <div class="card-title"><div class="icon" style="background:#d6ffd6">✨</div>Pola yang Kamu Temukan</div>
+      <div id="outfit-pattern"></div>
+
+      <div class="question-box">
+        <strong>🔍 Amati Polanya</strong>
+        Kamu melihat ada <strong>3 baju</strong> dan <strong>2 celana</strong>, hasilnya <strong>6 pasangan</strong>. 
+        Apa hubungan antara 3, 2, dan 6? Operasi matematika apa yang menghubungkannya?
+      </div>
+
+      <div style="margin:16px 0">
+        <label style="font-size:14px;font-weight:600;display:block;margin-bottom:10px">Menurutmu, rumus menghitung total pilihan adalah:</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="quiz-option" style="width:auto" onclick="checkMultRule(this,'wrong')">3 + 2 = 5</button>
+          <button class="quiz-option" style="width:auto" onclick="checkMultRule(this,'correct')">3 × 2 = 6</button>
+          <button class="quiz-option" style="width:auto" onclick="checkMultRule(this,'wrong')">3 − 2 = 1</button>
+        </div>
+      </div>
+
+      <div id="mult-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <div class="card" id="card-rule-box" style="display:none">
+      <div class="card-title"><div class="icon" style="background:var(--purple-light)">📐</div>Aturan Perkalian (Multiplication Principle)</div>
+      <p style="font-size:14px;color:#555;line-height:1.7;margin-bottom:16px">
+        Jika suatu kejadian dapat dilakukan dengan <strong>m cara</strong>, dan kejadian lain dapat dilakukan dengan <strong>n cara</strong>, 
+        maka keduanya dapat dilakukan bersama-sama dengan <strong>m × n cara</strong>.
+      </p>
+
+      <div class="question-box">
+        <strong>🚀 Tantangan Tambahan</strong>
+        Bagaimana jika kamu menambah 1 jenis topi (Polos atau Bergaris)? Berapa total pilihan penampilan sekarang? 
+        Coba hitung sendiri!
+      </div>
+
+      <div class="quiz-input-row" style="margin-top:12px">
+        <input class="quiz-input" id="challenge-input" type="number" placeholder="..." min="1">
+        <button class="btn btn-teal" onclick="checkChallenge()">Cek Jawabanku</button>
+      </div>
+      <div id="challenge-feedback" class="quiz-feedback"></div>
+
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn btn-purple" onclick="nextModule()">Lanjut ke Faktorial →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────────────
+       MODULE 1: FAKTORIAL
+  ───────────────────────────────────────────────── -->
+  <div class="module" id="mod-1">
+    <div class="section-eyebrow">Modul 2 dari 5</div>
+    <h2 class="section-title">Mengenal<br><em>Faktorial</em></h2>
+    <p class="section-lead">Sebelum kita bisa memahami permutasi, kita perlu berkenalan dengan operasi khusus yang sering muncul dalam menghitung susunan: <strong>faktorial</strong>.</p>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:#ffe0e7">🎪</div>Aktivitas: Antri di Wahana</div>
+      <p style="font-size:14px;color:#555;margin-bottom:16px">Ada <strong>3 orang</strong> (Andi, Budi, Cici) akan antri masuk wahana. Berapa banyak urutan berbeda yang bisa terjadi?</p>
+
+      <div id="queue-demo">
+        <div style="font-size:13px;font-weight:600;color:#888;margin-bottom:10px">Seret untuk mengatur urutan (atau klik "Hitung Semua"):</div>
+        <div class="slots-row" id="queue-slots">
+          <div class="slot" style="margin-bottom:24px" data-pos="0"><span class="slot-label">Posisi 1</span></div>
+          <div class="slot" style="margin-bottom:24px" data-pos="1"><span class="slot-label">Posisi 2</span></div>
+          <div class="slot" style="margin-bottom:24px" data-pos="2"><span class="slot-label">Posisi 3</span></div>
+        </div>
+        <div class="drag-zone" id="queue-items" style="margin-top:24px">
+          <div class="drag-item color-a" draggable="true" data-person="Andi">A</div>
+          <div class="drag-item color-b" draggable="true" data-person="Budi">B</div>
+          <div class="drag-item color-c" draggable="true" data-person="Cici">C</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-purple" onclick="showAllPermutations()">Tampilkan Semua Urutan</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-perms-list" style="display:none">
+      <div class="card-title"><div class="icon" style="background:#d6f5f5">📋</div>Semua Urutan yang Mungkin</div>
+      <div id="all-perms" class="combo-grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+
+      <div class="question-box" style="margin-top:20px">
+        <strong>🤔 Amati Polanya</strong>
+        Untuk posisi pertama ada <strong>3 pilihan</strong>. Setelah posisi pertama terisi, 
+        untuk posisi kedua ada berapa pilihan? Untuk posisi ketiga?
+      </div>
+
+      <div id="factorial-pattern" style="margin:20px 0;display:none">
+        <div style="font-size:15px;font-weight:600;margin-bottom:12px">Hitungannya:</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;font-weight:700">
+          <div style="background:var(--amber-light);border:2px solid var(--amber);border-radius:10px;padding:8px 16px">3</div>
+          <span>×</span>
+          <div style="background:var(--teal-light);border:2px solid var(--teal);border-radius:10px;padding:8px 16px">2</div>
+          <span>×</span>
+          <div style="background:var(--rose-light);border:2px solid var(--rose);border-radius:10px;padding:8px 16px">1</div>
+          <span>=</span>
+          <div style="background:var(--ink);color:#fff;border-radius:10px;padding:8px 16px">6</div>
+        </div>
+        <p style="font-size:14px;color:#555;margin-top:12px">Ini disebut <strong>3 faktorial</strong>, ditulis <strong>3!</strong> = 3 × 2 × 1 = 6</p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="showFactorialPattern()">Lihat Polanya →</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-factorial-table" style="display:none">
+      <div class="card-title"><div class="icon" style="background:var(--purple-light)">🔢</div>Tabel Faktorial</div>
+      <p style="font-size:14px;color:#555;margin-bottom:16px">Lanjutkan pola ini untuk n yang lebih besar:</p>
+
+      <table class="fact-table">
+        <tr><th>n</th><th>n! (dibaca: "n faktorial")</th><th>Nilai</th></tr>
+        <tr><td>0</td><td>0! = 1 (definisi)</td><td>1</td></tr>
+        <tr><td>1</td><td>1! = 1</td><td>1</td></tr>
+        <tr><td>2</td><td>2! = 2 × 1</td><td>2</td></tr>
+        <tr><td>3</td><td>3! = 3 × 2 × 1</td><td class="highlight">6</td></tr>
+        <tr><td>4</td><td>4! = 4 × 3 × 2 × 1</td><td>24</td></tr>
+        <tr><td>5</td><td>5! = 5 × 4 × 3 × 2 × 1</td><td>120</td></tr>
+        <tr><td>6</td><td>6! = 6 × 5 × 4 × 3 × 2 × 1</td><td>720</td></tr>
+      </table>
+
+      <div class="question-box" style="margin-top:20px">
+        <strong>💡 Tantangan</strong>
+        Berapa nilai 7!? (Petunjuk: 7! = 7 × 6!)
+      </div>
+      <div class="quiz-input-row">
+        <input class="quiz-input" id="factorial-input" type="number" placeholder="...">
+        <button class="btn btn-teal" onclick="checkFactorial()">Cek</button>
+      </div>
+      <div id="factorial-feedback" class="quiz-feedback"></div>
+
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn btn-purple" onclick="nextModule()">Lanjut ke Permutasi →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────────────
+       MODULE 2: PERMUTASI
+  ───────────────────────────────────────────────── -->
+  <div class="module" id="mod-2">
+    <div class="section-eyebrow">Modul 3 dari 5</div>
+    <h2 class="section-title">Permutasi:<br><em>Urutan Penting!</em></h2>
+    <p class="section-lead">Permutasi menjawab pertanyaan: "Berapa cara menyusun <strong>r objek</strong> dari <strong>n objek</strong> jika urutan diperhatikan?"</p>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:#fff3d6">🏆</div>Situasi: Lomba Lari</div>
+      <p style="font-size:14px;color:#555;margin-bottom:16px">
+        Ada <strong>5 peserta</strong> lomba lari (A, B, C, D, E). Panitia akan memberikan medali untuk juara <strong>1, 2, dan 3</strong>. 
+        Berapa banyak susunan pemenang yang mungkin terjadi?
+      </p>
+
+      <div class="question-box">
+        <strong>🤔 Pikirkan Ini</strong>
+        Apakah "A juara 1, B juara 2, C juara 3" berbeda dengan "B juara 1, A juara 2, C juara 3"? 
+        Apakah urutan penting di sini?
+      </div>
+
+      <div class="perm-explorer">
+        <div class="explorer-panel">
+          <label>Total Peserta (n)</label>
+          <div class="slider-row">
+            <input type="range" min="2" max="8" value="5" id="perm-n" oninput="updatePermCalc()">
+            <div class="slider-val" id="perm-n-val">5</div>
+          </div>
+          <label>Posisi yang Tersedia (r)</label>
+          <div class="slider-row">
+            <input type="range" min="1" max="5" value="3" id="perm-r" oninput="updatePermCalc()">
+            <div class="slider-val" id="perm-r-val">3</div>
+          </div>
+        </div>
+        <div class="explorer-panel" style="background:#fff">
+          <div style="font-size:13px;color:#888;margin-bottom:8px">Cara menghitung:</div>
+          <div id="perm-steps" style="font-size:16px;font-weight:600;line-height:2;color:var(--ink)"></div>
+          <div class="result-highlight" id="perm-result" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="showPermPattern()">Temukan Polanya →</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-perm-pattern" style="display:none">
+      <div class="card-title"><div class="icon" style="background:var(--amber-light)">🔍</div>Pola Menuju Rumus Permutasi</div>
+
+      <div class="step-builder" id="perm-steps-builder">
+        <div class="step active" id="perm-step-1">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Posisi pertama: n pilihan</h4>
+            <p>Untuk posisi pertama, ada <strong>n = 5</strong> orang yang bisa dipilih.</p>
+          </div>
+        </div>
+        <div class="step" id="perm-step-2">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Posisi kedua: (n−1) pilihan</h4>
+            <p>Satu orang sudah di posisi 1, jadi tinggal <strong>4</strong> pilihan.</p>
+          </div>
+        </div>
+        <div class="step" id="perm-step-3">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Posisi ketiga: (n−2) pilihan</h4>
+            <p>Dua sudah terisi, tinggal <strong>3</strong> pilihan.</p>
+          </div>
+        </div>
+        <div class="step" id="perm-step-4">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Total: 5 × 4 × 3 = 60</h4>
+            <p>Bisa ditulis: 5! / 2! = 120 / 2 = <strong>60</strong>. Di sinilah faktorial berguna!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="animatePermSteps()">Animasikan Langkah →</button>
+      </div>
+    </div>
+
+    <div class="formula-reveal" id="perm-formula">
+      <p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:8px">Rumus Permutasi</p>
+      <div class="formula-main">P(n,r) = n! / (n−r)!</div>
+      <p>Dibaca: "Permutasi n diambil r" — urutan <strong>diperhatikan</strong></p>
+      <div style="margin-top:16px;font-size:14px;color:#aaa">
+        Contoh: P(5,3) = 5! / (5−3)! = 120 / 2 = <strong style="color:var(--teal)">60</strong>
+      </div>
+    </div>
+
+    <div class="card" id="card-perm-verify" style="display:none">
+      <div class="card-title"><div class="icon" style="background:var(--teal-light)">✅</div>Verifikasi Pemahamanmu</div>
+      <p style="font-size:14px;color:#555;margin-bottom:16px">Seberapa banyak cara memilih ketua, wakil, dan sekretaris dari <strong>7 kandidat</strong>?</p>
+
+      <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:16px">
+        <p style="font-size:13px;color:#555;margin-bottom:8px">Identifikasi dulu: n = ?, r = ?</p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">n =</label>
+            <input class="quiz-input" id="verify-n" type="number" min="1" max="20" placeholder="?">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">r =</label>
+            <input class="quiz-input" id="verify-r" type="number" min="1" max="20" placeholder="?">
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">P(n,r) =</label>
+            <input class="quiz-input" id="verify-ans" type="number" min="1" placeholder="?">
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-teal" onclick="checkPermVerify()">Cek Jawabanku</button>
+      <div id="verify-feedback" class="quiz-feedback"></div>
+
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn btn-purple" onclick="nextModule()">Lanjut ke Kombinasi →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────────────
+       MODULE 3: KOMBINASI
+  ───────────────────────────────────────────────── -->
+  <div class="module" id="mod-3">
+    <div class="section-eyebrow">Modul 4 dari 5</div>
+    <h2 class="section-title">Kombinasi:<br><em>Urutan Tidak Peduli</em></h2>
+    <p class="section-lead">Kombinasi menjawab: "Berapa cara memilih <strong>r objek</strong> dari <strong>n objek</strong> jika urutan TIDAK diperhatikan?"</p>
+
+    <div class="card">
+      <div class="card-title"><div class="icon" style="background:#ffe0e7">🍕</div>Aktivitas: Pilih Pizza Topping</div>
+      <p style="font-size:14px;color:#555;margin-bottom:16px">
+        Ada <strong>5 topping</strong>: Keju (K), Pepperoni (P), Jamur (J), Paprika (Pa), Olive (O). 
+        Kamu boleh pilih <strong>3 topping</strong>. Apakah memilih K-P-J sama dengan J-P-K?
+      </p>
+
+      <div class="order-demo" style="margin-bottom:24px">
+        <div class="order-panel perm-panel">
+          <h4 style="color:var(--amber)">🏅 Jika URUTAN penting (Permutasi)</h4>
+          <p style="font-size:13px;color:#555;margin-bottom:10px">K-P-J ≠ J-P-K ≠ P-J-K (berbeda semua!)</p>
+          <div class="sequence-display" id="perm-seqs"></div>
+        </div>
+        <div class="order-panel comb-panel">
+          <h4 style="color:var(--green)">🎯 Jika URUTAN tidak penting (Kombinasi)</h4>
+          <p style="font-size:13px;color:#555;margin-bottom:10px">K-P-J = J-P-K = P-J-K (sama semua!)</p>
+          <div class="sequence-display" id="comb-seqs"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-purple" onclick="showOrderDemo()">Tampilkan Perbedaannya →</button>
+      </div>
+    </div>
+
+    <div class="card" id="card-comb-derive" style="display:none">
+      <div class="card-title"><div class="icon" style="background:var(--green-light)">🧮</div>Menurunkan Rumus Kombinasi</div>
+
+      <div class="question-box">
+        <strong>💡 Hubungan Permutasi dan Kombinasi</strong>
+        Kita tahu P(5,3) = 60. Tapi dalam pizza, K-P-J dan semua permutasinya dihitung sebagai <em>1 pilihan</em>. 
+        Ada berapa permutasi untuk 3 elemen? Jadi, berapa kita harus membagi?
+      </div>
+
+      <div id="comb-derive-steps" style="margin:20px 0">
+        <div style="background:var(--cream);border-radius:12px;padding:20px">
+          <div class="step-builder">
+            <div class="step active">
+              <div class="step-num" style="background:var(--purple);border-color:var(--purple);color:#fff">1</div>
+              <div class="step-body">
+                <h4>Mulai dari Permutasi</h4>
+                <p>P(5,3) = 5!/(5−3)! = <strong>60</strong> susunan dengan urutan</p>
+              </div>
+            </div>
+            <div class="step active">
+              <div class="step-num" style="background:var(--purple);border-color:var(--purple);color:#fff">2</div>
+              <div class="step-body">
+                <h4>Hilangkan Urutan yang Redundan</h4>
+                <p>Setiap kelompok 3 elemen punya 3! = <strong>6</strong> permutasi (urutan berbeda, isi sama)</p>
+              </div>
+            </div>
+            <div class="step active">
+              <div class="step-num" style="background:var(--purple);border-color:var(--purple);color:#fff">3</div>
+              <div class="step-body">
+                <h4>Bagi dengan Jumlah Redundansi</h4>
+                <p>C(5,3) = P(5,3) / 3! = 60 / 6 = <strong>10</strong> pilihan unik</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula-reveal visible" id="comb-formula">
+        <p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:8px">Rumus Kombinasi</p>
+        <div class="formula-main">C(n,r) = n! / (r! × (n−r)!)</div>
+        <p>Juga ditulis: <strong>ⁿCᵣ</strong> atau <strong>C(n,r)</strong> — urutan <strong>diabaikan</strong></p>
+        <div style="margin-top:16px;font-size:14px;color:#aaa">
+          Contoh: C(5,3) = 5! / (3! × 2!) = 120 / 12 = <strong style="color:var(--teal)">10</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card-comb-explorer" style="display:none">
+      <div class="card-title"><div class="icon" style="background:var(--teal-light)">🔬</div>Eksplorasi Kombinasi</div>
+
+      <div class="perm-explorer">
+        <div class="explorer-panel">
+          <label>Total Objek (n)</label>
+          <div class="slider-row">
+            <input type="range" min="2" max="10" value="5" id="comb-n" oninput="updateCombCalc()">
+            <div class="slider-val" id="comb-n-val">5</div>
+          </div>
+          <label>Objek yang Dipilih (r)</label>
+          <div class="slider-row">
+            <input type="range" min="1" max="5" value="3" id="comb-r" oninput="updateCombCalc()">
+            <div class="slider-val" id="comb-r-val">3</div>
+          </div>
+          <div style="margin-top:12px;font-size:13px;color:#888">
+            Perhatikan: C(n,r) = C(n, n−r). Mengapa demikian?
+          </div>
+        </div>
+        <div class="explorer-panel" style="background:#fff">
+          <div style="font-size:13px;color:#888;margin-bottom:8px">Perhitungan:</div>
+          <div id="comb-calc-steps" style="font-size:15px;line-height:2;color:var(--ink)"></div>
+          <div class="result-highlight" id="comb-result" style="background:var(--green)"></div>
+        </div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="question-box">
+        <strong>🔄 Pertanyaan Refleksi</strong>
+        Mengapa C(5,3) = C(5,2)? Pikirkan secara intuitif: jika memilih 3 dari 5, berarti kamu juga "memilih" 2 yang tidak kamu ambil!
+      </div>
+      <textarea class="reflection-input" id="reflect-comb" placeholder="Tuliskan pemahamanmu di sini..."></textarea>
+
+      <div class="btn-row" style="margin-top:24px">
+        <button class="btn btn-purple" onclick="nextModule()">Lanjut ke Latihan Soal →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────────────────────────────
+       MODULE 4: LATIHAN SOAL
+  ───────────────────────────────────────────────── -->
+  <div class="module" id="mod-4">
+    <div class="section-eyebrow">Modul 5 dari 5</div>
+    <h2 class="section-title">Latihan Soal<br><em>Interaktif</em></h2>
+    <p class="section-lead">Saatnya menguji pemahamanmu! Baca setiap soal dengan teliti — apakah urutan penting atau tidak?</p>
+
+    <!-- SOAL 1 -->
+    <div class="quiz-card" id="q1">
+      <div class="quiz-num">Soal 1 dari 6</div>
+      <div class="quiz-q">
+        Dari 8 siswa, akan dipilih ketua, wakil, dan bendahara kelas. Berapa banyak cara pemilihan yang mungkin? 
+        <div class="tag tag-purple" style="margin-top:8px">Identifikasi dulu: Permutasi atau Kombinasi?</div>
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQ(this,1,'wrong','Ingat: ketua, wakil, bendahara adalah jabatan berbeda — urutan/jabatan penting!')">56</button>
+        <button class="quiz-option" onclick="checkQ(this,1,'correct','Benar! Karena jabatan berbeda, urutan penting → Permutasi. P(8,3) = 8!/(8-3)! = 8×7×6 = 336')">336</button>
+        <button class="quiz-option" onclick="checkQ(this,1,'wrong','Ingat: ada 3 posisi berbeda yang harus diisi, bukan 2.')">56</button>
+        <button class="quiz-option" onclick="checkQ(this,1,'wrong','Terlalu besar. Coba hitung P(8,3) = 8 × 7 × 6.')">512</button>
+      </div>
+      <div id="q1-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <!-- SOAL 2 -->
+    <div class="quiz-card" id="q2">
+      <div class="quiz-num">Soal 2 dari 6</div>
+      <div class="quiz-q">
+        Dari 8 siswa yang sama, akan dipilih <strong>3 orang untuk mewakili kelas</strong> ke lomba (tanpa jabatan khusus). Berapa banyak cara pemilihan?
+        <div class="tag tag-teal" style="margin-top:8px">Bandingkan dengan Soal 1!</div>
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQ(this,2,'correct','Tepat! Karena tidak ada jabatan, urutan tidak penting → Kombinasi. C(8,3) = 8!/(3!×5!) = 56')">56</button>
+        <button class="quiz-option" onclick="checkQ(this,2,'wrong','Itu jawaban Soal 1 (Permutasi). Di sini urutan tidak penting!')">336</button>
+        <button class="quiz-option" onclick="checkQ(this,2,'wrong','Terlalu besar. Untuk kombinasi, bagi juga dengan r!.')">168</button>
+        <button class="quiz-option" onclick="checkQ(this,2,'wrong','Periksa kembali hitunganmu: C(8,3) = (8×7×6)/(3×2×1).')">24</button>
+      </div>
+      <div id="q2-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <!-- SOAL 3 -->
+    <div class="quiz-card" id="q3">
+      <div class="quiz-num">Soal 3 dari 6</div>
+      <div class="quiz-q">
+        Berapa banyak kata berbeda (bermakna atau tidak) yang dapat dibentuk dari huruf-huruf kata "<strong>MEJA</strong>"?
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQ(this,3,'wrong','MEJA punya 4 huruf berbeda. Kita menyusun semua 4 huruf itu.')">12</button>
+        <button class="quiz-option" onclick="checkQ(this,3,'correct','Benar! Ini permutasi 4 huruf berbeda: P(4,4) = 4! = 4×3×2×1 = 24')">24</button>
+        <button class="quiz-option" onclick="checkQ(this,3,'wrong','Ini terlalu banyak. Ada 4 huruf, bukan 5.')">120</button>
+        <button class="quiz-option" onclick="checkQ(this,3,'wrong','Ingat urutan huruf penting untuk membentuk kata berbeda.')">6</button>
+      </div>
+      <div id="q3-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <!-- SOAL 4 -->
+    <div class="quiz-card" id="q4">
+      <div class="quiz-num">Soal 4 dari 6</div>
+      <div class="quiz-q">
+        Sebuah kotak berisi 6 bola merah dan 4 bola biru. Akan diambil 3 bola sekaligus secara acak. Berapa peluang terambilnya <strong>2 bola merah dan 1 bola biru</strong>?
+        <br><small style="color:#888;font-size:13px;margin-top:6px;display:block">Petunjuk: Hitung C(6,2) × C(4,1) dibagi C(10,3)</small>
+      </div>
+      <div class="quiz-input-row">
+        <span style="font-size:14px;color:#555">Jawabannya (sebagai pecahan atau desimal): </span>
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQ(this,4,'correct','Benar! C(6,2)×C(4,1) = 15×4 = 60 cara favorable. C(10,3) = 120 total. Peluang = 60/120 = 1/2')">1/2</button>
+        <button class="quiz-option" onclick="checkQ(this,4,'wrong','Ingat: C(10,3) = 10!/(3!×7!) = 120, bukan 60.')">1/1</button>
+        <button class="quiz-option" onclick="checkQ(this,4,'wrong','Coba hitung C(6,2) = 15 dan C(4,1) = 4, lalu kalikan.')">1/3</button>
+        <button class="quiz-option" onclick="checkQ(this,4,'wrong','Coba lagi. C(6,2)×C(4,1) = 15 × 4 = 60.')">1/4</button>
+      </div>
+      <div id="q4-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <!-- SOAL 5 -->
+    <div class="quiz-card" id="q5">
+      <div class="quiz-num">Soal 5 dari 6</div>
+      <div class="quiz-q">
+        Seorang fotografer memiliki <strong>10 foto</strong> dan ingin memajang <strong>4 foto secara berjajar</strong> di dinding. Berapa banyak cara penyusunan?
+      </div>
+      <div class="quiz-input-row">
+        <input class="quiz-input" id="q5-input" type="number" placeholder="...">
+        <button class="btn btn-purple" onclick="checkQ5()">Cek</button>
+      </div>
+      <div id="q5-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <!-- SOAL 6 -->
+    <div class="quiz-card" id="q6">
+      <div class="quiz-num">Soal 6 dari 6</div>
+      <div class="quiz-q">
+        Di mana perbedaan antara dua situasi berikut?<br>
+        <strong>A:</strong> Membentuk tim 4 orang dari 10 siswa<br>
+        <strong>B:</strong> Memilih kapten, wakil kapten, sekretaris, dan bendahara dari 10 siswa
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQ(this,6,'wrong','Keduanya melibatkan pemilihan 4 orang, tapi cara menghitungnya berbeda!')">Keduanya sama, menggunakan rumus yang sama</button>
+        <button class="quiz-option" onclick="checkQ(this,6,'correct','Tepat! A = Kombinasi (C(10,4)=210) karena tim tidak ber-jabatan. B = Permutasi (P(10,4)=5040) karena jabatan berbeda membuat urutan penting!')">A = Kombinasi, B = Permutasi — karena di B urutan/jabatan penting</button>
+        <button class="quiz-option" onclick="checkQ(this,6,'wrong','Kebalikannya! Tim tanpa jabatan = kombinasi. Situasi dengan jabatan berbeda = permutasi.')">A = Permutasi, B = Kombinasi</button>
+        <button class="quiz-option" onclick="checkQ(this,6,'wrong','Tidak, keduanya berbeda secara matematis!')">Keduanya tidak bisa dihitung</button>
+      </div>
+      <div id="q6-feedback" class="quiz-feedback"></div>
+    </div>
+
+    <!-- SCORE -->
+    <div class="score-summary" id="score-summary">
+      <div class="score-big" id="score-val">0/6</div>
+      <p id="score-msg"></p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-teal" onclick="resetQuiz()">Ulangi Latihan</button>
+        <button class="btn" style="background:#333;color:#fff" onclick="goModule(0)">Ulang Semua Modul</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:24px">
+      <button class="btn btn-purple" id="submit-quiz" onclick="submitQuiz()">Lihat Hasil Akhir →</button>
+    </div>
+  </div>
+
+  </div><!-- end content-area -->
+
+  <!-- MODULE FOOTER -->
+  <div class="module-footer">
+    <div class="footer-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <span id="progress-text">Modul 1 dari 5</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" id="btn-prev" onclick="prevModule()" style="display:none">← Kembali</button>
+    </div>
+  </div>
+
+</div><!-- end screen-app -->
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let userName = '';
+let currentModule = 0;
+const totalModules = 5;
+let unlockedModules = 1;
+let quizScores = {};
+let selectedShirt = null;
+let selectedPants = null;
+let outfits = [];
+
+// ─── WELCOME ─────────────────────────────────────────────
+document.getElementById('name-input').addEventListener('keypress', e => {
+  if (e.key === 'Enter') startGreeting();
+});
+
+function startGreeting() {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) {
+    document.getElementById('name-input').style.borderColor = 'var(--rose)';
+    document.getElementById('name-input').placeholder = 'Masukkan namamu dulu ya! 😊';
+    return;
+  }
+  userName = name;
+  document.getElementById('greeting-name').textContent = name;
+  const hour = new Date().getHours();
+  let greeting = '';
+  if (hour < 11) greeting = `Selamat pagi! Semangat belajar hari ini, ya! ☀️ Di sini kamu akan menjelajahi dunia permutasi dan kombinasi secara menyenangkan.`;
+  else if (hour < 15) greeting = `Selamat siang! Siap untuk petualangan matematika? 🌤 Kita akan belajar dengan cara yang berbeda — dengan menemukan sendiri!`;
+  else if (hour < 18) greeting = `Selamat sore! Waktu yang tepat untuk eksplorasi seru! 🌅 Mari temukan konsep permutasi dan kombinasi bersama-sama.`;
+  else greeting = `Selamat malam! Tetap semangat belajar! 🌙 Kita akan menjelajahi matematika yang sangat berguna dalam kehidupan sehari-hari.`;
+  document.getElementById('greeting-msg').textContent = greeting;
+  showScreen('screen-greeting');
+}
+
+function startApp() {
+  document.getElementById('top-name').textContent = userName;
+  document.getElementById('top-avatar').textContent = userName.charAt(0).toUpperCase();
+  showScreen('screen-app');
+  updatePermCalc();
+  updateCombCalc();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── MODULE NAVIGATION ──────────────────────────────────
+function goModule(idx) {
+  if (idx >= unlockedModules) { showNotif('Selesaikan modul ini dulu! 💪'); return; }
+  currentModule = idx;
+  document.querySelectorAll('.module').forEach((m, i) => {
+    m.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    t.className = 'nav-tab';
+    if (i === idx) t.classList.add('active');
+    else if (i < idx) t.classList.add('done');
+    else if (i >= unlockedModules) t.classList.add('locked');
+  });
+  const pct = ((idx) / totalModules) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Modul ${idx + 1} dari ${totalModules}`;
+  document.getElementById('btn-prev').style.display = idx > 0 ? 'inline-flex' : 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextModule() {
+  if (currentModule < totalModules - 1) {
+    unlockedModules = Math.max(unlockedModules, currentModule + 2);
+    goModule(currentModule + 1);
+  }
+}
+
+function prevModule() {
+  if (currentModule > 0) goModule(currentModule - 1);
+}
+
+// ─── MODULE 0: PAKAIAN ──────────────────────────────────
+function selectShirt(name, el) {
+  document.querySelectorAll('[id^=shirt-]').forEach(b => b.style.transform = '');
+  el.style.transform = 'scale(1.2)';
+  selectedShirt = name;
+  if (selectedShirt && selectedPants) addOutfit();
+}
+
+function selectPants(name, el) {
+  document.querySelectorAll('#mod-0 .drag-item').forEach(b => {
+    if (!b.id) b.style.transform = '';
+  });
+  el.style.transform = 'scale(1.2)';
+  selectedPants = name;
+  if (selectedShirt && selectedPants) addOutfit();
+}
+
+function addOutfit() {
+  const combo = `${selectedShirt} + ${selectedPants}`;
+  if (!outfits.includes(combo)) {
+    outfits.push(combo);
+    renderOutfits();
+    showNotif('✓ Pasangan ditambahkan!');
+  }
+  selectedShirt = null; selectedPants = null;
+  document.querySelectorAll('#mod-0 .drag-item').forEach(b => b.style.transform = '');
+}
+
+function renderOutfits() {
+  const el = document.getElementById('outfit-list');
+  if (outfits.length === 0) {
+    el.innerHTML = '<span style="color:#aaa;font-style:italic;font-size:14px">Pilih baju dan celana di atas...</span>';
+    return;
+  }
+  const colors = ['#ffd6e0', '#d6edff', '#d6ffd6', '#fff0d6', '#edd6ff', '#d6f5f5'];
+  el.innerHTML = outfits.map((o, i) => `<div style="background:${colors[i%colors.length]};padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600">${o}</div>`).join('');
+}
+
+function showAllOutfits() {
+  const shirts = ['Merah', 'Biru', 'Kuning'];
+  const pants = ['Hitam', 'Abu'];
+  outfits = [];
+  shirts.forEach(s => pants.forEach(p => outfits.push(`${s} + ${p}`)));
+  renderOutfits();
+  document.getElementById('card-multiplication').style.display = 'block';
+  const pat = document.getElementById('outfit-pattern');
+  pat.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+    ${outfits.map((o,i) => `<div style="background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px;font-weight:600;text-align:center">${o}</div>`).join('')}
+  </div>
+  <div style="font-size:15px;font-weight:600;color:var(--ink)">Total: <strong style="color:var(--purple);font-size:20px">${outfits.length} pasangan</strong> = 3 baju × 2 celana</div>`;
+  document.getElementById('card-multiplication').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetOutfits() {
+  outfits = [];
+  selectedShirt = null; selectedPants = null;
+  renderOutfits();
+  document.getElementById('card-multiplication').style.display = 'none';
+}
+
+function checkMultRule(el, result) {
+  const feedback = document.getElementById('mult-feedback');
+  document.querySelectorAll('#card-multiplication .quiz-option').forEach(b => b.disabled = true);
+  if (result === 'correct') {
+    el.classList.add('correct');
+    feedback.className = 'quiz-feedback show correct';
+    feedback.innerHTML = '✅ Benar sekali! 3 × 2 = 6. Ini disebut <strong>Aturan Perkalian</strong> — jika ada m pilihan pertama dan n pilihan kedua yang independen, totalnya m × n.';
+    document.getElementById('card-rule-box').style.display = 'block';
+  } else {
+    el.classList.add('wrong');
+    feedback.className = 'quiz-feedback show wrong';
+    feedback.innerHTML = '❌ Belum tepat. Perhatikan: 3 baju, 2 celana → 6 pasangan. Operasi apa yang menghasilkan 6 dari 3 dan 2?';
+    setTimeout(() => document.querySelectorAll('#card-multiplication .quiz-option').forEach(b => { b.disabled = false; b.classList.remove('wrong'); }), 1500);
+  }
+}
+
+function checkChallenge() {
+  const val = parseInt(document.getElementById('challenge-input').value);
+  const fb = document.getElementById('challenge-feedback');
+  if (val === 12) {
+    document.getElementById('challenge-input').classList.add('correct');
+    fb.className = 'quiz-feedback show correct';
+    fb.innerHTML = '✅ Hebat! 3 baju × 2 celana × 2 topi = <strong>12 kombinasi</strong>. Aturan perkalian berlaku untuk 3 kejadian atau lebih!';
+  } else {
+    document.getElementById('challenge-input').classList.add('wrong');
+    fb.className = 'quiz-feedback show wrong';
+    fb.innerHTML = `❌ Belum tepat. Kamu mendapat ${val || '?'}. Coba: 3 × 2 × 2 = ?`;
+    setTimeout(() => { document.getElementById('challenge-input').classList.remove('wrong'); }, 1500);
+  }
+}
+
+// ─── MODULE 1: FAKTORIAL ────────────────────────────────
+function showAllPermutations() {
+  const perms = [['A','B','C'],['A','C','B'],['B','A','C'],['B','C','A'],['C','A','B'],['C','B','A']];
+  document.getElementById('card-perms-list').style.display = 'block';
+  const el = document.getElementById('all-perms');
+  const colors = { A: 'color-a', B: 'color-b', C: 'color-c' };
+  el.innerHTML = perms.map(p => `
+    <div class="combo-item" style="display:flex;gap:4px;justify-content:center;padding:8px">
+      ${p.map(x => `<div class="drag-item ${colors[x]}" style="width:36px;height:36px;font-size:14px">${x}</div>`).join('')}
+    </div>`).join('');
+  document.getElementById('card-perms-list').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showFactorialPattern() {
+  document.getElementById('factorial-pattern').style.display = 'block';
+  document.getElementById('card-factorial-table').style.display = 'block';
+  document.getElementById('card-factorial-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function checkFactorial() {
+  const val = parseInt(document.getElementById('factorial-input').value);
+  const fb = document.getElementById('factorial-feedback');
+  if (val === 5040) {
+    document.getElementById('factorial-input').classList.add('correct');
+    fb.className = 'quiz-feedback show correct';
+    fb.innerHTML = '✅ Benar! 7! = 7 × 720 = <strong>5040</strong>. Faktorial tumbuh sangat cepat!';
+  } else {
+    document.getElementById('factorial-input').classList.add('wrong');
+    fb.className = 'quiz-feedback show wrong';
+    fb.innerHTML = `❌ Belum tepat (kamu jawab: ${val || '?'}). Ingat: 7! = 7 × 6! = 7 × 720 = ?`;
+    setTimeout(() => { document.getElementById('factorial-input').classList.remove('wrong'); }, 1500);
+  }
+}
+
+// ─── MODULE 2: PERMUTASI ────────────────────────────────
+function factorial(n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+
+function perm(n, r) {
+  if (r > n) return 0;
+  return factorial(n) / factorial(n - r);
+}
+
+function comb(n, r) {
+  if (r > n) return 0;
+  return factorial(n) / (factorial(r) * factorial(n - r));
+}
+
+function updatePermCalc() {
+  const n = parseInt(document.getElementById('perm-n').value);
+  const rInput = document.getElementById('perm-r');
+  rInput.max = n;
+  let r = parseInt(rInput.value);
+  if (r > n) { r = n; rInput.value = n; }
+
+  document.getElementById('perm-n-val').textContent = n;
+  document.getElementById('perm-r-val').textContent = r;
+
+  let steps = '';
+  let nums = [];
+  for (let i = 0; i < r; i++) {
+    nums.push(n - i);
+  }
+  steps = `Posisi 1 hingga ${r}:<br>${nums.join(' × ')} = <strong>${perm(n, r)}</strong>`;
+  document.getElementById('perm-steps').innerHTML = steps;
+  document.getElementById('perm-result').innerHTML = `<small>P(${n},${r}) =</small>${perm(n, r).toLocaleString()}`;
+}
+
+function showPermPattern() {
+  document.getElementById('card-perm-pattern').style.display = 'block';
+  document.getElementById('card-perm-pattern').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+let permStepIdx = 0;
+function animatePermSteps() {
+  const steps = ['perm-step-1','perm-step-2','perm-step-3','perm-step-4'];
+  let i = 0;
+  function next() {
+    if (i < steps.length) {
+      document.getElementById(steps[i]).classList.add('active');
+      i++;
+      setTimeout(next, 600);
+    } else {
+      document.getElementById('perm-formula').classList.add('visible');
+      document.getElementById('card-perm-verify').style.display = 'block';
+      document.getElementById('card-perm-verify').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+  next();
+}
+
+function checkPermVerify() {
+  const n = parseInt(document.getElementById('verify-n').value);
+  const r = parseInt(document.getElementById('verify-r').value);
+  const ans = parseInt(document.getElementById('verify-ans').value);
+  const fb = document.getElementById('verify-feedback');
+  const correct = n === 7 && r === 3 && ans === 210;
+  if (correct) {
+    fb.className = 'quiz-feedback show correct';
+    fb.innerHTML = '✅ Sempurna! n=7 (kandidat), r=3 (posisi: ketua, wakil, sekretaris). P(7,3) = 7×6×5 = <strong>210</strong>. Jabatan berbeda → urutan penting → Permutasi!';
+  } else {
+    fb.className = 'quiz-feedback show wrong';
+    fb.innerHTML = `❌ Periksa kembali. n = total kandidat (7), r = jumlah jabatan (3). P(7,3) = ?`;
+  }
+}
+
+// ─── MODULE 3: KOMBINASI ────────────────────────────────
+function showOrderDemo() {
+  const items = ['K', 'P', 'J'];
+  // Generate all permutations of K,P,J
+  const perms = [];
+  items.forEach(a => items.forEach(b => items.forEach(c => {
+    if (a !== b && b !== c && a !== c) perms.push([a, b, c]);
+  })));
+
+  document.getElementById('perm-seqs').innerHTML = perms.map(p =>
+    `<div class="seq-item">${p.join('-')}</div>`
+  ).join('');
+  document.getElementById('comb-seqs').innerHTML = `<div class="seq-item same">K-P-J</div><div class="seq-item" style="opacity:.3">= J-P-K</div><div class="seq-item" style="opacity:.3">= P-J-K</div><div style="width:100%;font-size:12px;color:#555;margin-top:6px">Hanya 1 pilihan unik!</div>`;
+
+  document.getElementById('card-comb-derive').style.display = 'block';
+  document.getElementById('card-comb-derive').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.getElementById('card-comb-explorer').style.display = 'block';
+  updateCombCalc();
+}
+
+function updateCombCalc() {
+  const n = parseInt(document.getElementById('comb-n').value);
+  const rInput = document.getElementById('comb-r');
+  rInput.max = n;
+  let r = parseInt(rInput.value);
+  if (r > n) { r = n; rInput.value = n; }
+
+  document.getElementById('comb-n-val').textContent = n;
+  document.getElementById('comb-r-val').textContent = r;
+
+  const result = comb(n, r);
+  document.getElementById('comb-calc-steps').innerHTML =
+    `C(${n},${r}) = ${n}! / (${r}! × ${n-r}!)<br>= ${factorial(n)} / (${factorial(r)} × ${factorial(n-r)})<br>= <strong>${result}</strong>`;
+  document.getElementById('comb-result').innerHTML = `<small>C(${n},${r}) =</small>${result.toLocaleString()}`;
+}
+
+// ─── MODULE 4: QUIZ ─────────────────────────────────────
+let answeredQ = new Set();
+
+function checkQ(el, qNum, result, msg) {
+  if (answeredQ.has(qNum)) return;
+  answeredQ.add(qNum);
+  const fb = document.getElementById(`q${qNum}-feedback`);
+  document.querySelectorAll(`#q${qNum} .quiz-option`).forEach(b => b.disabled = true);
+
+  if (result === 'correct') {
+    el.classList.add('correct');
+    fb.className = 'quiz-feedback show correct';
+    fb.innerHTML = '✅ ' + msg;
+    quizScores[qNum] = true;
+  } else {
+    el.classList.add('wrong');
+    fb.className = 'quiz-feedback show wrong';
+    fb.innerHTML = '❌ ' + msg;
+    quizScores[qNum] = false;
+    // show correct after delay
+    setTimeout(() => {
+      const opts = document.querySelectorAll(`#q${qNum} .quiz-option`);
+      opts.forEach(b => {
+        if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'correct'")) {
+          b.classList.add('correct');
+        }
+      });
+    }, 600);
+  }
+}
+
+function checkQ5() {
+  if (answeredQ.has(5)) return;
+  const val = parseInt(document.getElementById('q5-input').value);
+  const fb = document.getElementById('q5-feedback');
+  const correct = perm(10, 4); // 5040
+
+  if (val === correct) {
+    document.getElementById('q5-input').classList.add('correct');
+    fb.className = 'quiz-feedback show correct';
+    fb.innerHTML = `✅ Bravo! Ini permutasi karena urutan foto di dinding penting. P(10,4) = 10×9×8×7 = <strong>5040</strong> susunan!`;
+    quizScores[5] = true;
+  } else {
+    document.getElementById('q5-input').classList.add('wrong');
+    fb.className = 'quiz-feedback show wrong';
+    fb.innerHTML = `❌ Belum tepat (kamu jawab: ${val || '?'}). Foto disusun berjajar → urutan penting → Permutasi. P(10,4) = 10 × 9 × 8 × 7 = ?`;
+    quizScores[5] = false;
+    setTimeout(() => { document.getElementById('q5-input').classList.remove('wrong'); }, 1500);
+  }
+  answeredQ.add(5);
+}
+
+function submitQuiz() {
+  const score = Object.values(quizScores).filter(Boolean).length;
+  const total = 6;
+  document.getElementById('score-val').textContent = `${score}/${total}`;
+  let msg = '';
+  if (score === 6) msg = `Luar biasa, ${userName}! Nilai sempurna! Kamu sudah menguasai permutasi dan kombinasi dengan sangat baik. 🌟`;
+  else if (score >= 4) msg = `Bagus sekali, ${userName}! Kamu sudah paham konsep utamanya. Coba ulangi soal yang masih salah untuk memperdalam pemahaman! 💪`;
+  else if (score >= 2) msg = `Tetap semangat, ${userName}! Pemahaman kamu sudah mulai terbentuk. Kembali ke modul Permutasi dan Kombinasi untuk review, lalu coba lagi! 📚`;
+  else msg = `Jangan menyerah, ${userName}! Matematika butuh latihan. Mulai ulang dari modul pertama dan pelajari perlahan-lahan. Kamu pasti bisa! 🎯`;
+  document.getElementById('score-msg').textContent = msg;
+  document.getElementById('score-summary').classList.add('visible');
+  document.getElementById('score-summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetQuiz() {
+  answeredQ.clear();
+  quizScores = {};
+  document.querySelectorAll('.quiz-option').forEach(b => {
+    b.disabled = false;
+    b.classList.remove('correct', 'wrong');
+  });
+  document.querySelectorAll('.quiz-feedback').forEach(f => {
+    f.className = 'quiz-feedback';
+  });
+  document.querySelectorAll('.quiz-input').forEach(i => {
+    i.value = '';
+    i.classList.remove('correct', 'wrong');
+  });
+  document.getElementById('score-summary').classList.remove('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── UTILITY ─────────────────────────────────────────────
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Initialize perm calc on load
+window.addEventListener('load', () => {
+  updatePermCalc();
+  updateCombCalc();
+});
+</script>
+</body>
+</html>
